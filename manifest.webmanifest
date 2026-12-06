@@ -1,0 +1,9 @@
+{
+  "name": "Mi Finanzas",
+  "short_name": "Mi Finanzas",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f4f6f3",
+  "theme_color": "#15251f",
+  "description": "Control financiero personal"
+}

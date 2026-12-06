@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#15251f">
+<meta name="description" content="Control financiero personal: ingresos, presupuestos y gastos.">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Mi Finanzas</title>
+<style>
+:root{--bg:#f4f6f3;--card:#fff;--ink:#17231e;--muted:#68756e;--line:#e3e9e4;--green:#16734c;--green2:#dff2e8;--red:#b94c4c;--amber:#a96b12;--shadow:0 5px 20px #183b2810}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding-bottom:90px}
+header{background:#15251f;color:white;padding:20px 18px 18px;position:sticky;top:0;z-index:5}header .top{display:flex;justify-content:space-between;align-items:center;max-width:760px;margin:auto}header h1{font-size:20px;margin:0;font-weight:750}header small{color:#c4d6cc}
+main{max-width:760px;margin:auto;padding:16px}nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 4px calc(8px + env(safe-area-inset-bottom));z-index:8}
+nav button{border:0;background:none;color:var(--muted);font-size:11px;padding:5px 7px;display:flex;flex-direction:column;align-items:center;gap:3px}nav button b{font-size:19px;font-weight:500}nav button.active{color:var(--green);font-weight:700}
+h2{font-size:19px;margin:6px 0 12px}h3{font-size:15px;margin:0 0 10px}.muted{color:var(--muted)}.tiny{font-size:12px;color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:15px;margin:0 0 13px;box-shadow:var(--shadow)}
+.hero{background:linear-gradient(135deg,#183b2b,#236747);color:white;border:0;padding:19px}.hero .amount{font-size:31px;font-weight:800;letter-spacing:-.7px}.hero .muted{color:#c6ddd0}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px}.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:#f7faf7;border-radius:12px;padding:12px}.stat strong{display:block;font-size:19px;margin-top:3px}
+button,.btn{cursor:pointer}.primary{background:var(--green);color:white;border:0;border-radius:11px;padding:12px 15px;font-weight:700}.secondary{background:#edf4ef;color:var(--green);border:1px solid #d8e8dd;border-radius:11px;padding:10px 13px;font-weight:650}.danger{color:var(--red)}.full{width:100%}
+input,select,textarea{width:100%;border:1px solid #d8e1da;border-radius:10px;padding:12px;background:white;color:var(--ink);font:inherit;margin-top:5px}label{display:block;font-size:13px;font-weight:650;margin:12px 0 4px}form .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.form-actions{display:flex;gap:8px;margin-top:16px}.form-actions>*{flex:1}
+.pill{font-size:11px;padding:4px 8px;border-radius:99px;background:#edf4ef;color:var(--green);font-weight:700}
+.bar{height:9px;background:#e9eeea;border-radius:20px;overflow:hidden;margin:8px 0 5px}.bar span{display:block;height:100%;border-radius:20px;background:#269566}
+.budget{padding:12px 0;border-bottom:1px solid var(--line)}.budget:last-child{border:0}.budget .meta{display:flex;justify-content:space-between;gap:8px;font-size:13px}.budget .numbers{font-size:12px;color:var(--muted)}
+.listitem{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.listitem:last-child{border:0}.amount-in{color:var(--green);font-weight:750}.amount-out{color:var(--red);font-weight:750}
+.pie-wrap{display:flex;align-items:center;gap:18px;flex-wrap:wrap}.pie{width:142px;height:142px;border-radius:50%;background:conic-gradient(#247b56 0 30%,#4d91bf 30% 45%,#a88acb 45% 65%,#d5a24e 65% 85%,#d77d91 85% 100%);position:relative;flex:none}.pie:after{content:"";position:absolute;inset:31px;background:white;border-radius:50%}.legend{font-size:12px;display:grid;gap:6px}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+.hidden{display:none!important}.notice{background:#fff6e6;border:1px solid #f0d6a6;color:#765014;padding:11px;border-radius:11px;font-size:13px;margin:10px 0}.empty{text-align:center;padding:25px;color:var(--muted)}.section-head{display:flex;justify-content:space-between;align-items:center;margin:5px 0 12px}.section-head h2{margin:0}
+@media(max-width:390px){main{padding:12px}.card{padding:13px}.hero .amount{font-size:27px}}
+</style>
+</head>
+<body>
+<header><div class="top"><div><h1>Mi Finanzas</h1><small>Tu dinero, bajo tu control</small></div><span style="font-size:24px">◉</span></div></header>
+<main>
+<section id="view-home">
+ <div class="card hero"><div class="muted">Disponible total en presupuestos</div><div class="amount" id="totalAvailable">$0.00</div><div class="row" style="margin-top:12px"><span class="muted">Ingresos asignados</span><strong id="totalAllocated">$0.00</strong></div><div class="row"><span class="muted">Gastos registrados</span><strong id="totalSpent">$0.00</strong></div></div>
+ <div class="stats"><div class="card stat"><span class="tiny">Ingresos registrados</span><strong id="sumIncome">$0.00</strong></div><div class="card stat"><span class="tiny">Gastos registrados</span><strong id="sumExpense">$0.00</strong></div></div>
+ <div class="card"><div class="section-head"><h3>Presupuesto por categoría</h3><span class="pill">Acumulado</span></div><div id="homeBudgets"></div></div>
+ <div class="card"><div class="section-head"><h3>Distribución configurada</h3><span class="tiny">Porcentaje del ingreso</span></div><div class="pie-wrap"><div class="pie" id="pie"></div><div class="legend" id="legend"></div></div></div>
+ <div class="card"><h3>Movimientos recientes</h3><div id="recent"></div></div>
+</section>
+<section id="view-income" class="hidden">
+ <div class="section-head"><h2>Registrar ingreso</h2><span class="pill">Entrada</span></div>
+ <div class="card"><form id="incomeForm">
+  <label>Categoría de ingreso</label><select id="incomeCategory"></select>
+  <label>Monto (MXN)</label><input id="incomeAmount" type="number" min="0.01" step="0.01" placeholder="Ej. 15000" required>
+  <div class="grid"><div><label>Fecha</label><input id="incomeDate" type="date" required></div><div><label>Forma de recepción</label><select id="incomeMethod"><option>Transferencia</option><option>Efectivo</option><option>Depósito</option><option>Otro</option></select></div></div>
+  <label>Descripción (opcional)</label><input id="incomeDescription" placeholder="Ej. Pago de nómina">
+  <div class="notice">Al guardar, este ingreso se distribuirá automáticamente usando los porcentajes actuales. Las cantidades se sumarán a los presupuestos existentes.</div>
+  <button class="primary full">Guardar ingreso y distribuir</button>
+ </form></div>
+ <div class="card"><div class="section-head"><h3>Categorías de ingresos</h3><button class="secondary" onclick="addIncomeCategory()">＋ Agregar</button></div><div id="incomeCats"></div></div>
+ <div class="card"><h3>Historial de ingresos</h3><div id="incomeHistory"></div></div>
+</section>
+<section id="view-expense" class="hidden">
+ <div class="section-head"><h2>Registrar gasto</h2><span class="pill">Salida</span></div>
+ <div class="card"><form id="expenseForm">
+  <label>Categoría de presupuesto</label><select id="expenseCategory"></select>
+  <label>Subcategoría / etiqueta</label><input id="expenseSubcategory" list="subcatList" placeholder="Ej. Supermercado, gatos, postres"><datalist id="subcatList"></datalist>
+  <div class="grid"><div><label>Monto (MXN)</label><input id="expenseAmount" type="number" min="0.01" step="0.01" placeholder="Ej. 850" required></div><div><label>Fecha</label><input id="expenseDate" type="date" required></div></div>
+  <div class="grid"><div><label>Forma de pago</label><select id="expenseMethod"><option>Débito</option><option>Crédito</option><option>Efectivo</option><option>Transferencia</option><option>Otro</option></select></div><div><label>Descripción</label><input id="expenseDescription" placeholder="Detalle"></div></div>
+  <button class="primary full" style="margin-top:16px">Guardar gasto</button>
+ </form><div id="expenseWarning"></div></div>
+ <div class="card"><h3>Historial de gastos</h3><div class="grid"><div><label>Periodo</label><select id="expensePeriod" onchange="renderExpenseHistory()"><option value="month">Este mes</option><option value="year">Este año</option><option value="all">Todo</option></select></div><div><label>Categoría</label><select id="expenseFilter" onchange="renderExpenseHistory()"><option value="">Todas</option></select></div></div><div id="expenseHistory" style="margin-top:10px"></div></div>
+</section>
+<section id="view-budget" class="hidden">
+ <div class="section-head"><h2>Presupuestos</h2><span class="pill">Configurable</span></div>
+ <div class="card"><p class="muted" style="font-size:13px;margin-top:0">Define qué porcentaje de cada nuevo ingreso se asignará a cada categoría. La suma debe ser 100% para guardar cambios.</p><div id="budgetEditor"></div><div class="row" style="margin:12px 0"><strong>Total asignado</strong><strong id="percentTotal">100%</strong></div><button class="primary full" onclick="saveBudgetConfig()">Guardar porcentajes</button></div>
+ <div class="card"><h3>Saldos disponibles</h3><div id="budgetBalances"></div></div>
+</section>
+<section id="view-settings" class="hidden">
+ <h2>Configuración</h2>
+ <div class="card"><h3>Categorías de presupuesto y gastos</h3><p class="tiny">Estas categorías reciben parte de cada ingreso y también se usan para clasificar los gastos.</p><div id="expenseCats"></div><button class="secondary full" onclick="addExpenseCategory()">＋ Agregar categoría</button></div>
+ <div class="card"><h3>Subcategorías guardadas</h3><p class="tiny">Las etiquetas que escribas en los gastos se guardan y se sugieren automáticamente.</p><div id="allSubcats"></div></div>
+ <div class="card"><h3>Datos y respaldo</h3><p class="tiny">Tus datos se guardan localmente en este navegador. Exporta una copia periódicamente y guárdala en un lugar seguro.</p><button class="secondary full" onclick="exportData()">Exportar respaldo JSON</button><label>Restaurar respaldo JSON</label><input type="file" id="importFile" accept="application/json" onchange="importData(event)"><button class="secondary full" style="margin-top:10px" onclick="if(confirm('¿Borrar todos los movimientos y restaurar la configuración inicial? Esta acción no se puede deshacer.')){localStorage.removeItem(KEY);location.reload()}">Restablecer aplicación</button></div>
+ <div class="notice">Privacidad: esta versión de prueba no se conecta a bancos ni envía tus movimientos a un servidor. Cualquier persona con acceso desbloqueado a tu teléfono y navegador podría acceder a los datos locales. Usa bloqueo de pantalla y conserva respaldos protegidos.</div>
+ <p class="tiny">Mi Finanzas · Prototipo personal v0.1</p>
+</section>
+</main>
+<nav>
+<button class="active" data-view="home"><b>⌂</b>Inicio</button><button data-view="income"><b>＋</b>Ingresos</button><button data-view="expense"><b>−</b>Gastos</button><button data-view="budget"><b>◔</b>Presupuesto</button><button data-view="settings"><b>⚙</b>Ajustes</button>
+</nav>
+<script>
+const KEY='mi-finanzas-v1';
+const defaults=()=>({incomeCats:['Salario','Manutención','Ventas','Comisiones','Otros'],categories:[{name:'Casa',pct:30,allocated:0,spent:0,subs:[]},{name:'Servicios',pct:15,allocated:0,spent:0,subs:[]},{name:'Comidas',pct:20,allocated:0,spent:0,subs:[]},{name:'Ahorro e inversión',pct:20,allocated:0,spent:0,subs:[]},{name:'Otros',pct:15,allocated:0,spent:0,subs:[]}],transactions:[]});
+let state=load();
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||defaults()}catch(e){return defaults()}}
+function save(){localStorage.setItem(KEY,JSON.stringify(state));render()}
+const money=n=>new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN'}).format(Number(n)||0);
+const today=()=>new Date().toISOString().slice(0,10);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function nav(v){document.querySelectorAll('main section').forEach(x=>x.classList.add('hidden'));document.getElementById('view-'+v).classList.remove('hidden');document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===v));render()}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>nav(b.dataset.view));
+function fillSelect(id,items,first){let el=document.getElementById(id);if(!el)return;let old=el.value;el.innerHTML=(first?'<option value="">'+first+'</option>':'')+items.map(x=>`<option>${esc(x)}</option>`).join('');if(items.includes(old))el.value=old}
+function category(name){return state.categories.find(c=>c.name===name)}
+function render(){
+ const totalIn=state.transactions.filter(t=>t.type==='income').reduce((a,t)=>a+t.amount,0);
+ const totalOut=state.transactions.filter(t=>t.type==='expense').reduce((a,t)=>a+t.amount,0);
+ const alloc=state.categories.reduce((a,c)=>a+c.allocated,0),spent=state.categories.reduce((a,c)=>a+c.spent,0),available=state.categories.reduce((a,c)=>a+c.allocated-c.spent,0);
+ document.getElementById('totalAvailable').textContent=money(available);document.getElementById('totalAllocated').textContent=money(alloc);document.getElementById('totalSpent').textContent=money(spent);document.getElementById('sumIncome').textContent=money(totalIn);document.getElementById('sumExpense').textContent=money(totalOut);
+ document.getElementById('homeBudgets').innerHTML=budgetRows();
+ const colors=['#247b56','#4d91bf','#a88acb','#d5a24e','#d77d91','#84978d','#bc7650'];
+ let start=0,stops=[];state.categories.forEach((c,i)=>{let p=Math.max(0,c.pct);stops.push(`${colors[i%colors.length]} ${start}% ${start+p}%`);start+=p});
+ document.getElementById('pie').style.background=`conic-gradient(${stops.join(',')})`;
+ document.getElementById('legend').innerHTML=state.categories.map((c,i)=>`<div><i class="dot" style="background:${colors[i%colors.length]}"></i>${esc(c.name)} · ${c.pct}%</div>`).join('');
+ document.getElementById('recent').innerHTML=transactionRows(state.transactions.slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5));
+ fillSelect('incomeCategory',state.incomeCats);fillSelect('expenseCategory',state.categories.map(c=>c.name));fillSelect('expenseFilter',state.categories.map(c=>c.name),'Todas');
+ document.getElementById('incomeCats').innerHTML=state.incomeCats.map((x,i)=>`<div class="listitem"><span>${esc(x)}</span><button class="secondary" onclick="renameIncome(${i})">Editar</button></div>`).join('');
+ document.getElementById('incomeHistory').innerHTML=transactionRows(state.transactions.filter(t=>t.type==='income').sort((a,b)=>b.date.localeCompare(a.date)));
+ document.getElementById('budgetEditor').innerHTML=state.categories.map((c,i)=>`<div class="budget"><div class="meta"><strong>${esc(c.name)}</strong><span><input aria-label="Porcentaje ${esc(c.name)}" type="number" min="0" max="100" step="1" value="${c.pct}" id="pct${i}" style="width:78px;padding:7px;text-align:right"> %</span></div></div>`).join('');
+ updatePct();
+ document.getElementById('budgetBalances').innerHTML=budgetRows();
+ document.getElementById('expenseCats').innerHTML=state.categories.map((c,i)=>`<div class="listitem"><span>${esc(c.name)} <small class="muted">(${c.pct}%)</small></span><button class="secondary" onclick="renameExpense(${i})">Editar</button></div>`).join('');
+ let subs=[];state.categories.forEach(c=>c.subs.forEach(s=>subs.push({cat:c.name,sub:s})));
+ document.getElementById('allSubcats').innerHTML=subs.length?subs.map(x=>`<div class="listitem"><span>${esc(x.sub)} <small class="muted">· ${esc(x.cat)}</small></span></div>`).join(''):'<div class="empty">Todavía no hay etiquetas guardadas.</div>';
+ updateSubcatList();renderExpenseHistory();
+}
+function budgetRows(){return state.categories.map(c=>{let left=c.allocated-c.spent,pct=c.allocated?Math.max(0,Math.min(100,left/c.allocated*100)):0;return `<div class="budget"><div class="meta"><strong>${esc(c.name)}</strong><strong>${money(left)}</strong></div><div class="bar"><span style="width:${pct}%"></span></div><div class="numbers">${money(c.spent)} gastados de ${money(c.allocated)} asignados · ${left<0?'Excedido por '+money(-left):money(left)+' disponibles'}</div></div>`}).join('')||'<div class="empty">Agrega una categoría para comenzar.</div>'}
+function transactionRows(items){return items.length?items.map(t=>`<div class="listitem"><div><strong>${esc(t.type==='income'?t.category:t.category+' · '+(t.sub||'Sin etiqueta'))}</strong><div class="tiny">${esc(t.date)} · ${esc(t.description||t.method||'')}</div></div><div class="${t.type==='income'?'amount-in':'amount-out'}">${t.type==='income'?'+':'−'}${money(t.amount)}</div></div>`).join(''):'<div class="empty">Aún no hay movimientos.</div>'}
+function updatePct(){let total=state.categories.reduce((a,c,i)=>a+(Number(document.getElementById('pct'+i)?.value)||0),0);let el=document.getElementById('percentTotal');if(el){el.textContent=total+'%';el.style.color=total===100?'var(--green)':'var(--red)'}}
+document.addEventListener('input',e=>{if(e.target.id?.startsWith('pct'))updatePct()});
+function saveBudgetConfig(){let vals=state.categories.map((c,i)=>Number(document.getElementById('pct'+i).value));let sum=vals.reduce((a,b)=>a+b,0);if(vals.some(v=>!Number.isFinite(v)||v<0)||sum!==100){alert('Los porcentajes deben ser números iguales o mayores a cero y sumar exactamente 100%.');return}state.categories.forEach((c,i)=>c.pct=vals[i]);save();alert('Porcentajes guardados. Se aplicarán a los próximos ingresos.')}
+document.getElementById('incomeForm').addEventListener('submit',e=>{e.preventDefault();let amount=Number(incomeAmount.value);if(amount<=0)return;let allocations=state.categories.map(c=>({name:c.name,amount:Math.round(amount*c.pct)/100}));let sum=allocations.reduce((a,x)=>a+x.amount,0);let diff=Math.round((amount-sum)*100)/100;if(allocations.length)allocations[allocations.length-1].amount+=diff;allocations.forEach(a=>category(a.name).allocated+=a.amount);state.transactions.push({id:crypto.randomUUID(),type:'income',category:incomeCategory.value,amount,date:incomeDate.value,method:incomeMethod.value,description:incomeDescription.value,allocations});e.target.reset();incomeDate.value=today();save();alert('Ingreso guardado y distribuido en tus presupuestos.')});
+document.getElementById('expenseForm').addEventListener('submit',e=>{e.preventDefault();let cat=category(expenseCategory.value),amount=Number(expenseAmount.value),sub=expenseSubcategory.value.trim();if(!cat||amount<=0)return;let left=cat.allocated-cat.spent;let warning=amount>left?`Este gasto supera el disponible en "${cat.name}" por ${money(amount-left)}. ¿Deseas registrarlo de todos modos?`:'¿Confirmas el registro de este gasto?';if(!confirm(warning))return;cat.spent+=amount;if(sub&&!cat.subs.includes(sub))cat.subs.push(sub);state.transactions.push({id:crypto.randomUUID(),type:'expense',category:cat.name,sub,amount,date:expenseDate.value,method:expenseMethod.value,description:expenseDescription.value});e.target.reset();expenseDate.value=today();document.getElementById('expenseWarning').innerHTML=amount>left?'<div class="notice">Gasto registrado. La categoría quedó excedida; el saldo negativo permanece visible.</div>':'';save()});
+function updateSubcatList(){let c=category(expenseCategory.value),dl=document.getElementById('subcatList');if(dl)dl.innerHTML=(c?.subs||[]).map(s=>`<option value="${esc(s)}">`).join('')}
+document.getElementById('expenseCategory').addEventListener('change',updateSubcatList);
+function renderExpenseHistory(){let p=document.getElementById('expensePeriod')?.value||'month',f=document.getElementById('expenseFilter')?.value||'',now=new Date();let arr=state.transactions.filter(t=>t.type==='expense'&&(!f||t.category===f)&&(p==='all'||(p==='year'?t.date.slice(0,4)===String(now.getFullYear()):t.date.slice(0,7)===today().slice(0,7))));let total=arr.reduce((a,t)=>a+t.amount,0);document.getElementById('expenseHistory').innerHTML=`<div class="row" style="margin:10px 0"><span class="muted">Total del periodo</span><strong>${money(total)}</strong></div>`+transactionRows(arr.sort((a,b)=>b.date.localeCompare(a.date)))}
+function addIncomeCategory(){let n=prompt('Nombre de la nueva categoría de ingreso:');if(n?.trim()&&!state.incomeCats.includes(n.trim())){state.incomeCats.push(n.trim());save()}}
+function renameIncome(i){let n=prompt('Editar categoría:',state.incomeCats[i]);if(n?.trim()){state.incomeCats[i]=n.trim();save()}}
+function addExpenseCategory(){let n=prompt('Nombre de la nueva categoría de presupuesto/gasto:');if(n?.trim()&&!category(n.trim())){state.categories.push({name:n.trim(),pct:0,allocated:0,spent:0,subs:[]});save()}}
+function renameExpense(i){let n=prompt('Editar categoría:',state.categories[i].name);if(n?.trim()&&!category(n.trim())){let old=state.categories[i].name;state.categories[i].name=n.trim();state.transactions.forEach(t=>{if(t.category===old)t.category=n.trim()});save()}}
+function exportData(){let blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='respaldo-mi-finanzas-'+today()+'.json';a.click();URL.revokeObjectURL(a.href)}
+function importData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!Array.isArray(d.categories)||!Array.isArray(d.transactions)||!Array.isArray(d.incomeCats))throw Error();state=d;save();alert('Respaldo restaurado.')}catch(err){alert('El archivo no parece ser un respaldo válido.')}};r.readAsText(f)}
+incomeDate.value=today();expenseDate.value=today();render();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
